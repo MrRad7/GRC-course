@@ -1,0 +1,494 @@
+diagram:
+  name: Hospital Overview
+  open: true
+  direction: bottom-to-top
+  style:
+    graph:
+      splines: ortho
+    node:
+      shape: circle
+    edge:
+      color: '#000000'
+  label_resources: false
+  resources:
+  - id: internet
+    name: Internet
+    type: cluster
+    relates:
+    - to: dmz.external-firewall
+      direction: undirected
+    of:
+    - id: blank-node
+      name: ''
+      type: generic.network.Subnet
+      relates:
+      - to: dmz.external-firewall
+        direction: undirected
+  - id: dmz
+    name: DMZ
+    type: cluster
+    of:
+    - id: external-firewall
+      name: External-Firewall
+      type: generic.network.Firewall
+    - id: internal-firewall
+      name: Internal-Firewall
+      type: generic.network.Firewall
+      relates:
+      - to: dmz.external-firewall
+        direction: undirected
+      - to: core.core-switch1
+        direction: undirected
+        color: black
+  - id: core
+    name: Core
+    type: cluster
+    of:
+    - id: core-switch2
+      name: Core-Switch2
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+    - id: core-switch1
+      name: Core-Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch2
+        direction: undirected
+  - id: servers
+    name: Servers
+    type: cluster
+    of:
+    - id: servers-switch1
+      name: Servers Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: servers.servers-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: servers.servers-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: servers.servers-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      relates:
+      - to: servers.servers-switch1
+        direction: undirected
+  - id: mainframe
+    name: Mainframe
+    type: cluster
+    of:
+    - id: mainframe-switch1
+      name: Mainframe Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: mainframe.mainframe-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: mainframe.mainframe-switch1
+        direction: undirected
+  - id: admin
+    name: Admin
+    type: cluster
+    of:
+    - id: admin-switch1
+      name: Admin Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: admin.admin-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: admin.admin-switch1
+        direction: undirected
+  - id: reception
+    name: Reception
+    type: cluster
+    of:
+    - id: reception-switch1
+      name: Reception Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: reception.reception-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: reception.reception-switch1
+        direction: undirected
+  - id: or
+    name: OR
+    type: cluster
+    of:
+    - id: or-switch1
+      name: OR Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: or.or-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: or.or-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: or.or-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      relates:
+      - to: or.or-switch1
+        direction: undirected
+  - id: emergency
+    name: Emergency
+    type: cluster
+    of:
+    - id: emergency-switch1
+      name: Emergency Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: emergency.emergency-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: emergency.emergency-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: emergency.emergency-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      relates:
+      - to: emergency.emergency-switch1
+        direction: undirected
+  - id: icu
+    name: ICU
+    type: cluster
+    of:
+    - id: icu-switch1
+      name: ICU Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: icu.icu-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: icu.icu-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: icu.icu-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      relates:
+      - to: icu.icu-switch1
+        direction: undirected
+  - id: lab
+    name: Lab
+    type: cluster
+    of:
+    - id: lab-switch1
+      name: Lab Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: lab.lab-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: lab.lab-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: lab.lab-switch1
+        direction: undirected
+  - id: pharmacy
+    name: Pharmacy
+    type: cluster
+    of:
+    - id: pharmacy-switch1
+      name: Pharmacy Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: pharmacy.pharmacy-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: pharmacy.pharmacy-switch1
+        direction: undirected
+  - id: imaging
+    name: Imaging
+    type: cluster
+    of:
+    - id: imaging-switch1
+      name: Imaging Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: imaging.imaging-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: imaging.imaging-switch1
+        direction: undirected
+  - id: accounts
+    name: Accounts
+    type: cluster
+    of:
+    - id: accounts-switch1
+      name: Accounts Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: accounts.accounts-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: accounts.accounts-switch1
+        direction: undirected
+  - id: hr
+    name: HR
+    type: cluster
+    of:
+    - id: hr-switch1
+      name: HR Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: hr.hr-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: hr.hr-switch1
+        direction: undirected
+  - id: security
+    name: Security
+    type: cluster
+    of:
+    - id: security-switch1
+      name: Security Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: security.security-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: security.security-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: security.security-switch1
+        direction: undirected
+  - id: wireless
+    name: Wireless
+    type: cluster
+    of:
+    - id: wireless-switch1
+      name: Wireless Switch1
+      type: generic.network.Switch
+      relates:
+      - to: core.core-switch1
+        direction: undirected
+        color: blue
+      - to: core.core-switch2
+        direction: undirected
+        color: green
+    - id: workstation1
+      name: Workstation1
+      type: generic.os.Windows
+      relates:
+      - to: wireless.wireless-switch1
+        direction: undirected
+    - id: workstation2
+      name: Workstation2
+      type: generic.os.Windows
+      relates:
+      - to: wireless.wireless-switch1
+        direction: undirected
+    - id: workstation3
+      name: Workstation3
+      type: generic.os.Windows
+      relates:
+      - to: wireless.wireless-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      relates:
+      - to: wireless.wireless-switch1
+        direction: undirected
