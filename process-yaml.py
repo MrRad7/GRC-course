@@ -1,13 +1,11 @@
 '''Create yaml network layout for diagramming and other processing.'''
 import yaml
 
-
-
 ''' Internet, DMZ, and Core are created separately '''
 clusters = ['Servers', 'Mainframe', 'Admin', 'Reception', 'OR', 'Emergency',
             'ICU', 'Lab', 'Pharmacy', 'Imaging', 'Accounts', 'HR',
             'Security', 'Wireless']
-workstations = [4, 2, 2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 3, 4]
+workstations = [4, 2, 2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 3, 4]  #corresponds to each item in the clusters list
 
 diagram_name = "Hospital Overview"
 
@@ -16,10 +14,10 @@ diagram_name = "Hospital Overview"
 #diagram_direction = "top-to-bottom"
 diagram_direction = "bottom-to-top"
 
-show_workstations = True
+show_workstations = True  #include workstations or not, can make the diagram busy.
 
     
-def add_cluster(diagram_dict, new_cluster):
+def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
     '''Add a cluster and generic network switch.'''
     #config_data["diagram"]["resources"]
     new_cluster_dict = {}
@@ -67,21 +65,20 @@ def add_cluster(diagram_dict, new_cluster):
             new_of_list.append(new_of_dict)
     
     
-    
     new_cluster_dict['of'] = new_of_list
     diagram_dict["diagram"]["resources"].append(new_cluster_dict)
     
     
-    return 0
+   
 
 
 
-def create_core(config):
+def create_core(config: dict) -> None:
     ''' Create the Core cluster. '''
     #check if it already exists
     exists = any(item.get('id') == 'core' for item in config["diagram"]["resources"])
     if exists:
-        print(f"Item: {new_cluster_dict['id']} already exists, returning.")
+        print(f"Item: {config['id']} already exists, returning.")
         return
         
     new_cluster_dict = {}
@@ -106,16 +103,16 @@ def create_core(config):
     
     config["diagram"]["resources"].append(new_cluster_dict)
     
-    return 0
+    
     
     
 
-def create_internet(config):
+def create_internet(config: dict) -> None:
     ''' Create the Internet cluster. '''
     #check if it already exists
     exists = any(item.get('id') == 'internet' for item in config["diagram"]["resources"])
     if exists:
-        print(f"Item: {new_cluster_dict['id']} already exists, returning.")
+        print(f"Item: {config['id']} already exists, returning.")
         return
         
         
@@ -125,10 +122,10 @@ def create_internet(config):
     internet_dict = {'id': 'internet', 'name': 'Internet', 'type': 'cluster', 'relates': relates_list, 'of': of_list}
     
     config["diagram"]["resources"].append(internet_dict)
-    return 0
     
     
-def create_dmz(config):
+    
+def create_dmz(config: dict) -> None:
     ''' Create the DMZ cluster.'''
     new_cluster_dict = {}
     new_of_dict = {}
@@ -160,10 +157,9 @@ def create_dmz(config):
     
     
     
-    return 0
     
 
-def create_clusters(config_data):
+def create_clusters(config_data: dict)-> None:
     ''' Create all of the network clusters. '''
      # Create the network clusters
     for cluster in clusters:
@@ -173,11 +169,11 @@ def create_clusters(config_data):
         
         add_cluster(config_data, [cluster_id, cluster_name])
         
-    return 0
+    
     
 
 
-def print_resources(diagram_dict):
+def print_resources(diagram_dict: dict) -> None:
     ''' Print all of the network resources. '''
     print("RESOURCES") #list of dictionaries
     print(f"Resources Type: {type(diagram_dict['diagram']['resources'])}")
@@ -190,19 +186,53 @@ def print_resources(diagram_dict):
             for asset in item['of']:
                 print(f"{asset}")
                 
-    return 0
+    
 
 
-def write_yaml_file(config_dict, outfile):
+def write_yaml_file(config_dict: dict, outfile: str) -> None:
     ''' Write the yaml output file. '''
-    with open(outfile, 'w') as file:
-        yaml.safe_dump(config_dict, file, default_flow_style=False, sort_keys=False)
-
+    try:
+        with open(outfile, 'w') as file:
+            yaml.safe_dump(config_dict, file, default_flow_style=False, sort_keys=False)
+    except FileNotFoundError:
+        print(f"Error: The file '{outfile}' does not exist.")
+        raise
+    except PermissionError:
+        print(f"Error: Permission denied when trying to read '{outfile}'.")
+        raise
+    except UnicodeDecodeError:
+        print(f"Error: Could not decode '{outfile}'. Check the file encoding.")
+        raise
+    except OSError as e:
+        # Catches other OS/hardware-related I/O issues (e.g., IsADirectoryError)
+        print(f"OS error occurred while reading the file: {e}")
+        raise
+        
     print("YAML file written successfully!")
-    return 0
+    
 
 
-def create_new_config(config_data: dict):
+def read_yaml_file(infile: str) -> dict:
+    # Reading from a YAML file
+    try:
+        with open(infile, "r") as file:
+            config_data = yaml.safe_load(file)
+    except FileNotFoundError:
+        print("Error: The file was not found, creating a blank configuration.")
+        config_data = {}
+        create_new_config(config_data)
+    except UnicodeDecodeError:
+        print("Error: Could not decode the file with UTF-8 encoding.")
+        raise
+    except OSError as e:
+        print(f"An OS or permission error occurred: {e}")
+        raise
+
+    return config_data
+    
+    
+    
+def create_new_config(config_data: dict) -> None:
     '''Create a new configuration dictionary if one doesn't exist.'''
     config_data["diagram"] = {} #dict
     config_data["diagram"]["name"] = diagram_name
@@ -215,7 +245,6 @@ def create_new_config(config_data: dict):
     
     config_data["diagram"]["resources"] = [] #list
     
-    return 0
     
     
 #############################################
@@ -223,31 +252,12 @@ if __name__ == "__main__":
     infile = "/home/mike/diagrams-file/hospital-overview.yaml"
     outfile = infile #we are updating the file
     
-    # Reading from a YAML file
-    try:
-        with open(infile, "r") as file:
-            config_data = yaml.safe_load(file)
-    except FileNotFoundError:
-        print("Error: The file was not found, creating a blank configuration.")
-        config_data = {}
-        create_new_config(config_data)
-    except UnicodeDecodeError:
-        print("Error: Could not decode the file with UTF-8 encoding.")
-    except OSError as e:
-        print(f"An OS or permission error occurred: {e}")
+    
 
+    config_data = read_yaml_file(infile)
     
     #print(config_data)
-
-    keys = config_data.keys()
-    #print(keys)
-    # Output will be a standard Python dictionary or list
-
-    '''
-    for key, value in config_data.items():
-        print(f"{key} {value}")
-    '''
-
+    #keys = config_data.keys()
     #print_resources(config_data)
 
     create_internet(config_data)
@@ -256,9 +266,7 @@ if __name__ == "__main__":
     
     create_clusters(config_data)
      
-   
         
-   
     #new_cluster = ['emergency', 'Emergeny']
     #add_cluster(config_data, new_cluster)
     
