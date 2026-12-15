@@ -59,6 +59,8 @@ diagram:
   - id: servers
     name: Servers
     type: cluster
+    vlan: 50
+    subnet: 192.168.50.0/24
     of:
     - id: servers-switch1
       name: Servers Switch1
@@ -73,23 +75,33 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.50.101/24
       relates:
       - to: servers.servers-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.50.102/24
       relates:
       - to: servers.servers-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.50.103/24
       relates:
       - to: servers.servers-switch1
         direction: undirected
     - id: workstation4
       name: Workstation4
+      type: generic.os.Windows
+      ip_addr: 192.168.50.104/24
+      relates:
+      - to: servers.servers-switch1
+        direction: undirected
+    - id: emr1
+      name: EMR1
       type: generic.os.Windows
       relates:
       - to: servers.servers-switch1
@@ -97,6 +109,8 @@ diagram:
   - id: mainframe
     name: Mainframe
     type: cluster
+    vlan: 30
+    subnet: 192.168.30.0/24
     of:
     - id: mainframe-switch1
       name: Mainframe Switch1
@@ -111,18 +125,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.30.101/24
       relates:
       - to: mainframe.mainframe-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.30.102/24
       relates:
       - to: mainframe.mainframe-switch1
         direction: undirected
   - id: admin
     name: Admin
     type: cluster
+    vlan: 60
+    subnet: 192.168.60.0/24
     of:
     - id: admin-switch1
       name: Admin Switch1
@@ -137,18 +155,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.60.101/24
       relates:
       - to: admin.admin-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.60.102/24
       relates:
       - to: admin.admin-switch1
         direction: undirected
   - id: reception
     name: Reception
     type: cluster
+    vlan: 70
+    subnet: 192.168.70.0/24
     of:
     - id: reception-switch1
       name: Reception Switch1
@@ -163,18 +185,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.70.101/24
       relates:
       - to: reception.reception-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.70.102/24
       relates:
       - to: reception.reception-switch1
         direction: undirected
   - id: or
     name: OR
     type: cluster
+    vlan: 80
+    subnet: 192.168.80.0/24
     of:
     - id: or-switch1
       name: OR Switch1
@@ -189,30 +215,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.80.101/24
       relates:
       - to: or.or-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
-      relates:
-      - to: or.or-switch1
-        direction: undirected
-    - id: workstation3
-      name: Workstation3
-      type: generic.os.Windows
-      relates:
-      - to: or.or-switch1
-        direction: undirected
-    - id: workstation4
-      name: Workstation4
-      type: generic.os.Windows
+      ip_addr: 192.168.80.102/24
       relates:
       - to: or.or-switch1
         direction: undirected
   - id: emergency
     name: Emergency
     type: cluster
+    vlan: 90
+    subnet: 192.168.90.0/24
     of:
     - id: emergency-switch1
       name: Emergency Switch1
@@ -227,30 +245,36 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.90.101/24
       relates:
       - to: emergency.emergency-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.90.102/24
       relates:
       - to: emergency.emergency-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.90.103/24
       relates:
       - to: emergency.emergency-switch1
         direction: undirected
     - id: workstation4
       name: Workstation4
       type: generic.os.Windows
+      ip_addr: 192.168.90.104/24
       relates:
       - to: emergency.emergency-switch1
         direction: undirected
   - id: icu
     name: ICU
     type: cluster
+    vlan: 100
+    subnet: 192.168.100.0/24
     of:
     - id: icu-switch1
       name: ICU Switch1
@@ -265,30 +289,36 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.100.101/24
       relates:
       - to: icu.icu-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.100.102/24
       relates:
       - to: icu.icu-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.100.103/24
       relates:
       - to: icu.icu-switch1
         direction: undirected
     - id: workstation4
       name: Workstation4
       type: generic.os.Windows
+      ip_addr: 192.168.100.104/24
       relates:
       - to: icu.icu-switch1
         direction: undirected
   - id: lab
     name: Lab
     type: cluster
+    vlan: 110
+    subnet: 192.168.110.0/24
     of:
     - id: lab-switch1
       name: Lab Switch1
@@ -303,24 +333,36 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.110.101/24
       relates:
       - to: lab.lab-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.110.102/24
       relates:
       - to: lab.lab-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.110.103/24
+      relates:
+      - to: lab.lab-switch1
+        direction: undirected
+    - id: workstation4
+      name: Workstation4
+      type: generic.os.Windows
+      ip_addr: 192.168.110.104/24
       relates:
       - to: lab.lab-switch1
         direction: undirected
   - id: pharmacy
     name: Pharmacy
     type: cluster
+    vlan: 120
+    subnet: 192.168.120.0/24
     of:
     - id: pharmacy-switch1
       name: Pharmacy Switch1
@@ -335,18 +377,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.120.101/24
       relates:
       - to: pharmacy.pharmacy-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.120.102/24
       relates:
       - to: pharmacy.pharmacy-switch1
         direction: undirected
   - id: imaging
     name: Imaging
     type: cluster
+    vlan: 130
+    subnet: 192.168.130.0/24
     of:
     - id: imaging-switch1
       name: Imaging Switch1
@@ -361,18 +407,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.130.101/24
       relates:
       - to: imaging.imaging-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.130.102/24
       relates:
       - to: imaging.imaging-switch1
         direction: undirected
   - id: accounts
     name: Accounts
     type: cluster
+    vlan: 140
+    subnet: 192.168.140.0/24
     of:
     - id: accounts-switch1
       name: Accounts Switch1
@@ -387,18 +437,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.140.101/24
       relates:
       - to: accounts.accounts-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.140.102/24
       relates:
       - to: accounts.accounts-switch1
         direction: undirected
   - id: hr
     name: HR
     type: cluster
+    vlan: 150
+    subnet: 192.168.150.0/24
     of:
     - id: hr-switch1
       name: HR Switch1
@@ -413,18 +467,22 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.150.101/24
       relates:
       - to: hr.hr-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.150.102/24
       relates:
       - to: hr.hr-switch1
         direction: undirected
   - id: security
     name: Security
     type: cluster
+    vlan: 160
+    subnet: 192.168.160.0/24
     of:
     - id: security-switch1
       name: Security Switch1
@@ -439,24 +497,29 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.160.101/24
       relates:
       - to: security.security-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.160.102/24
       relates:
       - to: security.security-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.160.103/24
       relates:
       - to: security.security-switch1
         direction: undirected
   - id: wireless
     name: Wireless
     type: cluster
+    vlan: 170
+    subnet: 192.168.170.0/24
     of:
     - id: wireless-switch1
       name: Wireless Switch1
@@ -471,24 +534,28 @@ diagram:
     - id: workstation1
       name: Workstation1
       type: generic.os.Windows
+      ip_addr: 192.168.170.101/24
       relates:
       - to: wireless.wireless-switch1
         direction: undirected
     - id: workstation2
       name: Workstation2
       type: generic.os.Windows
+      ip_addr: 192.168.170.102/24
       relates:
       - to: wireless.wireless-switch1
         direction: undirected
     - id: workstation3
       name: Workstation3
       type: generic.os.Windows
+      ip_addr: 192.168.170.103/24
       relates:
       - to: wireless.wireless-switch1
         direction: undirected
     - id: workstation4
       name: Workstation4
       type: generic.os.Windows
+      ip_addr: 192.168.170.104/24
       relates:
       - to: wireless.wireless-switch1
         direction: undirected

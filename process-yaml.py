@@ -2,11 +2,28 @@
 import yaml
 
 ''' Internet, DMZ, and Core are created separately '''
-clusters = ['Servers', 'Mainframe', 'Admin', 'Reception', 'OR', 'Emergency',
-            'ICU', 'Lab', 'Pharmacy', 'Imaging', 'Accounts', 'HR',
-            'Security', 'Wireless']
-workstations = [4, 2, 2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 3, 4]  #corresponds to each item in the clusters list
+#clusters = ['Servers', 'Mainframe', 'Admin', 'Reception', 'OR', 'Emergency',
+#            'ICU', 'Lab', 'Pharmacy', 'Imaging', 'Accounts', 'HR',
+#            'Security', 'Wireless']
+#workstations = [4, 2, 2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 3, 4]  #corresponds to each item in the clusters list
 
+cluster_list = [{"name": "Servers", "workstations": 4, "vlan": 50, "subnet": "192.168.50.0/24"},
+                {"name": "Mainframe", "workstations": 2, "vlan": 30, "subnet": "192.168.30.0/24"},
+                {"name": "Admin", "workstations": 2, "vlan": 60, "subnet": "192.168.60.0/24"},
+                {"name": "Reception", "workstations": 2, "vlan": 70, "subnet": "192.168.70.0/24"},
+                {"name": "OR", "workstations": 2, "vlan": 80, "subnet": "192.168.80.0/24"},
+                {"name": "Emergency", "workstations": 4, "vlan": 90, "subnet": "192.168.90.0/24"},
+                {"name": "ICU", "workstations": 4, "vlan": 100, "subnet": "192.168.100.0/24"},
+                {"name": "Lab", "workstations": 4, "vlan": 110, "subnet": "192.168.110.0/24"},
+                {"name": "Pharmacy", "workstations": 2, "vlan": 120, "subnet": "192.168.120.0/24"},
+                {"name": "Imaging", "workstations": 2, "vlan": 130, "subnet": "192.168.130.0/24"},
+                {"name": "Accounts", "workstations": 2, "vlan": 140, "subnet": "192.168.140.0/24"},
+                {"name": "HR", "workstations": 2, "vlan": 150, "subnet": "192.168.150.0/24"},
+                {"name": "Security", "workstations": 3, "vlan": 160, "subnet": "192.168.160.0/24"},
+                {"name": "Wireless", "workstations": 4, "vlan": 170, "subnet": "192.168.170.0/24"},
+                ] #list of dictionaries, one dict per cluster
+                
+                
 diagram_name = "Hospital Overview"
 
 
@@ -16,7 +33,40 @@ diagram_direction = "bottom-to-top"
 
 show_workstations = True  #include workstations or not, can make the diagram busy.
 
+
+def add_machine(diagram_dict: dict, cluster: str, machine_name: str, machine_ip: str, machine_type: str) -> None:
+    '''Add a machine to the dictionary.'''
+    new_of_dict = {}
     
+    print(f"Adding {machine_name} {machine_ip} to {cluster} of type {machine_type}.")
+    
+    
+    machine_id = machine_name.lower()
+    
+    switch1 = f"{cluster}.{cluster}-switch1"
+    
+    
+    relates_list = [{'to': switch1, 'direction': 'undirected'}]
+    
+    new_of_dict = {'id': machine_id, 'name': machine_name, 'type': machine_type, 'relates' : relates_list}
+    
+    #print(diagram_dict)
+    #print(type(diagram_dict['diagram']['resources'])) #it's a list
+    index = next((i for i, item in enumerate(diagram_dict['diagram']['resources']) if item.get("name") == cluster.capitalize()), -1)
+    #print(f"Index: {index}")
+    
+    #cluster_list = diagram_dict['diagram']['resources'][index]['of']
+    #cluster_list.append(new_of_dict)
+    #print(cluster_list)
+    
+    if index != -1:
+        diagram_dict['diagram']['resources'][index]['of'].append(new_of_dict)
+    else:
+        print(f"Could not find {cluster}.")
+    
+    
+    
+        
 def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
     '''Add a cluster and generic network switch.'''
     #config_data["diagram"]["resources"]
@@ -29,8 +79,20 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
     new_cluster_dict['name'] = new_cluster[1]
     new_cluster_dict['type'] = 'cluster'
     
-    index = clusters.index(new_cluster_dict['name'])
-    num_workstations = workstations[index]
+    #index = clusters.index(new_cluster_dict['name'])
+    #num_workstations = workstations[index]
+    
+    # Find the dictionary where 'name' is 'Bob'
+    match = next((cluster for cluster in cluster_list if cluster.get("name") == new_cluster_dict['name']), None)
+    #print(f"Match: {match}")
+    
+    for key in match:
+        if (key != 'name') and (key != 'workstations'):
+            #print(f"Key: {key}")
+            new_cluster_dict[key] = match[key]
+        
+        
+    num_workstations = match["workstations"]
     
     #check if it already exists
     exists = any(item.get('id') == new_cluster_dict['id'] for item in diagram_dict["diagram"]["resources"])
@@ -49,6 +111,14 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
     
     new_of_list.append(new_of_dict)
     
+    try:
+        subnet = match["subnet"]
+        ip, cidr = subnet.split('/',1)
+        print(f"IP:{ip} CIDR: {cidr}")
+    except KeyError as e:
+        print(f"Key subnet  not found.")
+        ip = 0 
+        cidr = 0
     
     if show_workstations:
         print(f"Adding {num_workstations} workstations for {new_cluster_dict['id']}.")
@@ -57,10 +127,28 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
         for i in range(1,(num_workstations+1)):
             workstation_id = 'workstation'+str(i)
             workstation_name = 'Workstation'+str(i)
+            
             full_switch_id = new_cluster_dict['id'] + '.' + switch_id
             relates_list = [{'to': full_switch_id, 'direction': 'undirected'}]
             #print(f"SwitchID: {full_switch_id}")
-            new_of_dict = {'id': workstation_id, 'name': workstation_name, 'type': 'generic.os.Windows', 'relates' : relates_list}
+            #new_of_dict = {'id': workstation_id, 'name': workstation_name, 'type': 'generic.os.Windows', 'relates' : relates_list}
+            new_of_dict = {'id': workstation_id, 'name': workstation_name, 'type': 'generic.os.Windows'}
+            
+            #only for IPv4 and ClassC /24 right now
+            if ip != 0:
+                octet1, octet2, octet3, octet4 = ip.split('.')
+                #print(f"{octet1} {octet2} {octet3} Octet4 = {octet4}")
+                o4int = int(octet4)
+                o4int = 100 + i
+                o4str = str(o4int)
+                #print(o4str)
+                workstation_ip = f"{octet1}.{octet2}.{octet3}.{o4str}/{str(cidr)}" 
+                #print(workstation_ip)
+                new_of_dict["ip_addr"] = workstation_ip
+            
+            
+            new_of_dict["relates"] = relates_list
+            
             #new_of_dict = {'id': workstation_id, 'name': workstation_name, 'type': 'generic.os.Windows'}
             new_of_list.append(new_of_dict)
     
@@ -162,10 +250,10 @@ def create_dmz(config: dict) -> None:
 def create_clusters(config_data: dict)-> None:
     ''' Create all of the network clusters. '''
      # Create the network clusters
-    for cluster in clusters:
-        print(cluster)
-        cluster_name = cluster
-        cluster_id = cluster.lower()
+    for cluster in cluster_list:
+        #print(cluster)
+        cluster_name = cluster["name"]
+        cluster_id = cluster_name.lower()
         
         add_cluster(config_data, [cluster_id, cluster_name])
         
@@ -265,11 +353,13 @@ if __name__ == "__main__":
     create_core(config_data)
     
     create_clusters(config_data)
-     
+    
+    add_machine(config_data, "servers", "EMR1", "192.168.50.20/24",  "generic.os.Windows")
         
     #new_cluster = ['emergency', 'Emergeny']
     #add_cluster(config_data, new_cluster)
     
     #print_resources(config_data)
+    
     
     write_yaml_file(config_data, outfile)
