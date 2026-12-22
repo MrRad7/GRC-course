@@ -2,10 +2,8 @@
 import yaml
 
 ''' Internet, DMZ, and Core are created separately '''
-#clusters = ['Servers', 'Mainframe', 'Admin', 'Reception', 'OR', 'Emergency',
-#            'ICU', 'Lab', 'Pharmacy', 'Imaging', 'Accounts', 'HR',
-#            'Security', 'Wireless']
-#workstations = [4, 2, 2, 2, 4, 4, 4, 3, 2, 2, 2, 2, 3, 4]  #corresponds to each item in the clusters list
+''' DMZ is VLAN 10  192.168.10.0/24 '''
+
 
 cluster_list = [{"name": "Servers", "workstations": 4, "vlan": 50, "subnet": "192.168.50.0/24"},
                 {"name": "Mainframe", "workstations": 2, "vlan": 30, "subnet": "192.168.30.0/24"},
@@ -34,6 +32,39 @@ diagram_direction = "bottom-to-top"
 show_workstations = True  #include workstations or not, can make the diagram busy.
 
 
+def delete_machine(diagram_dict: dict, cluster: str, machine_name: str) -> None:
+    '''Delete a machine from the dictionary.'''
+    print(f"Deleting {machine_name} from {cluster}.")
+    
+    # find the cluster
+    cluster_index = next((i for i, item in enumerate(diagram_dict['diagram']['resources']) if item.get("name").lower() == cluster.lower()), -1)
+    
+    #print(f"Cluster_Index: {cluster_index}")
+    #print(f"Length: {len(diagram_dict['diagram']['resources'][cluster_index]['of'])}")
+    
+    # find the machine in the cluster
+    if cluster_index != -1: 
+        found_machine = False
+        for machine_index, item in enumerate(diagram_dict['diagram']['resources'][cluster_index]['of']):
+            #print(f"Index:  {machine_index} Item: {item}")
+            
+            if item.get("name").lower() == machine_name.lower():
+                #print(f"Found {machine_name} at {machine_index}")
+                found_machine = True
+                break  #get out of the for loop
+        
+        if found_machine:
+            #print(f"Length: {len(diagram_dict['diagram']['resources'][cluster_index]['of'])}")
+            diagram_dict['diagram']['resources'][cluster_index]['of'].pop(machine_index)
+            print(f"Successfully deleted machine {machine_name}.")
+        else:
+            print(f"Could not find machine {machine_name} to delete it.")
+                
+    else:
+        print(f"Could not find {cluster} to delete {machine_name}.")
+            
+        
+        
 def add_machine(diagram_dict: dict, cluster: str, machine_name: str, machine_ip: str, machine_type: str) -> None:
     '''Add a machine to the dictionary.'''
     new_of_dict = {}
@@ -52,7 +83,7 @@ def add_machine(diagram_dict: dict, cluster: str, machine_name: str, machine_ip:
     
     #print(diagram_dict)
     #print(type(diagram_dict['diagram']['resources'])) #it's a list
-    index = next((i for i, item in enumerate(diagram_dict['diagram']['resources']) if item.get("name") == cluster.capitalize()), -1)
+    index = next((i for i, item in enumerate(diagram_dict['diagram']['resources']) if item.get("name").lower() == cluster.lower()), -1)
     #print(f"Index: {index}")
     
     #cluster_list = diagram_dict['diagram']['resources'][index]['of']
@@ -106,7 +137,7 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
     
     relates_list = [{'to': 'core.core-switch1', 'direction': 'undirected', 'color': 'blue'}, {'to': 'core.core-switch2', 'direction': 'undirected', 'color': 'green'}]
         
-    switch_name = new_cluster[1] + ' ' + 'Switch1'
+    switch_name = new_cluster[1] + '-' + 'Switch1'
     new_of_dict = {'id': switch_id, 'name': switch_name, 'type': 'generic.network.Switch', 'relates' : relates_list}
     
     new_of_list.append(new_of_dict)
@@ -115,8 +146,8 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
         subnet = match["subnet"]
         ip, cidr = subnet.split('/',1)
         print(f"IP:{ip} CIDR: {cidr}")
-    except KeyError as e:
-        print(f"Key subnet  not found.")
+    except KeyError:
+        print("Key subnet  not found.")
         ip = 0 
         cidr = 0
     
@@ -142,7 +173,7 @@ def add_cluster(diagram_dict: dict, new_cluster: str) -> None:
                 o4int = 100 + i
                 o4str = str(o4int)
                 #print(o4str)
-                workstation_ip = f"{octet1}.{octet2}.{octet3}.{o4str}/{str(cidr)}" 
+                workstation_ip = f"{octet1}.{octet2}.{octet3}.{o4str}/{cidr!s}" 
                 #print(workstation_ip)
                 new_of_dict["ip_addr"] = workstation_ip
             
@@ -230,16 +261,27 @@ def create_dmz(config: dict) -> None:
     if exists:
         print(f"Item: {new_cluster_dict['id']} already exists, returning.")
         return
-        
-    new_of_dict = {'id': 'external-firewall', 'name': 'External-Firewall', 'type': 'generic.network.Firewall'}
+    
+    
+    # External Firewall
+    new_of_dict = {'id': 'external-firewall', 'name': 'External-Firewall', 'type': 'generic.network.Firewall', 'relates': [{'to': 'dmz.dmz-switch1', 'direction': 'undirected'}, ]}
     new_of_list.append(new_of_dict)
-    new_of_dict = {'id': 'internal-firewall', 'name': 'Internal-Firewall', 'type': 'generic.network.Firewall', 'relates': [{'to': 'dmz.external-firewall', 'direction': 'undirected'}, {'to': 'core.core-switch1', 'direction': 'undirected', 'color': 'black'}]}
+    
+    # DMZ Switch
+    #relates_list = [{'to': 'dmz.external-firewall', 'direction': 'undirected'}, {'to': 'dmz.internal-firewall', 'direction': 'undirected'}]
+    relates_list = []
+    new_of_dict = {'id': 'dmz-switch1', 'name': 'DMZ-switch1', 'type': 'generic.network.Switch', 'relates' : relates_list}
+    new_of_list.append(new_of_dict)
+        
+    
+    # Internal Firewall
+    new_of_dict = {'id': 'internal-firewall', 'name': 'Internal-Firewall', 'type': 'generic.network.Firewall', 'relates': [{'to': 'dmz.dmz-switch1', 'direction': 'undirected'}, {'to': 'core.core-switch1', 'direction': 'undirected', 'color': 'black'}]}
     #new_of_dict = {'id': 'internal-firewall', 'name': 'Internal-Firewall', 'type': 'generic.network.Firewall', 'relates': [{'to': 'dmz.external-firewall', 'direction': 'undirected'}, ]}
     new_of_list.append(new_of_dict)     
+        
     
     new_cluster_dict['of'] = new_of_list
-    
-    
+        
     
     config["diagram"]["resources"].append(new_cluster_dict)
     
@@ -356,10 +398,17 @@ if __name__ == "__main__":
     
     add_machine(config_data, "servers", "EMR1", "192.168.50.20/24",  "generic.os.Windows")
         
+    
+    add_machine(config_data, "dmz", "DNS", "192.168.10.13/24", "onprem.compute.Server")
+    add_machine(config_data, "dmz", "VPN", "192.168.10.12/24", "generic.network.VPN")
+    add_machine(config_data, "dmz", "IDS", "192.168.10.11/24", "onprem.compute.Server")
+    add_machine(config_data, "dmz", "Proxy", "192.168.10.10/24", "onprem.network.Nginx")
+    
     #new_cluster = ['emergency', 'Emergeny']
     #add_cluster(config_data, new_cluster)
     
     #print_resources(config_data)
     
+    delete_machine(config_data, "lab", "Workstation2")
     
     write_yaml_file(config_data, outfile)

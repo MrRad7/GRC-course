@@ -31,15 +31,46 @@ diagram:
     - id: external-firewall
       name: External-Firewall
       type: generic.network.Firewall
+      relates:
+      - to: dmz.dmz-switch1
+        direction: undirected
+    - id: dmz-switch1
+      name: DMZ-switch1
+      type: generic.network.Switch
+      relates: []
     - id: internal-firewall
       name: Internal-Firewall
       type: generic.network.Firewall
       relates:
-      - to: dmz.external-firewall
+      - to: dmz.dmz-switch1
         direction: undirected
       - to: core.core-switch1
         direction: undirected
         color: black
+    - id: dns
+      name: DNS
+      type: onprem.compute.Server
+      relates:
+      - to: dmz.dmz-switch1
+        direction: undirected
+    - id: vpn
+      name: VPN
+      type: generic.network.VPN
+      relates:
+      - to: dmz.dmz-switch1
+        direction: undirected
+    - id: ids
+      name: IDS
+      type: onprem.compute.Server
+      relates:
+      - to: dmz.dmz-switch1
+        direction: undirected
+    - id: proxy
+      name: Proxy
+      type: onprem.network.Nginx
+      relates:
+      - to: dmz.dmz-switch1
+        direction: undirected
   - id: core
     name: Core
     type: cluster
@@ -63,7 +94,7 @@ diagram:
     subnet: 192.168.50.0/24
     of:
     - id: servers-switch1
-      name: Servers Switch1
+      name: Servers-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -113,7 +144,7 @@ diagram:
     subnet: 192.168.30.0/24
     of:
     - id: mainframe-switch1
-      name: Mainframe Switch1
+      name: Mainframe-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -143,7 +174,7 @@ diagram:
     subnet: 192.168.60.0/24
     of:
     - id: admin-switch1
-      name: Admin Switch1
+      name: Admin-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -173,7 +204,7 @@ diagram:
     subnet: 192.168.70.0/24
     of:
     - id: reception-switch1
-      name: Reception Switch1
+      name: Reception-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -203,7 +234,7 @@ diagram:
     subnet: 192.168.80.0/24
     of:
     - id: or-switch1
-      name: OR Switch1
+      name: OR-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -233,7 +264,7 @@ diagram:
     subnet: 192.168.90.0/24
     of:
     - id: emergency-switch1
-      name: Emergency Switch1
+      name: Emergency-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -277,7 +308,7 @@ diagram:
     subnet: 192.168.100.0/24
     of:
     - id: icu-switch1
-      name: ICU Switch1
+      name: ICU-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -321,7 +352,7 @@ diagram:
     subnet: 192.168.110.0/24
     of:
     - id: lab-switch1
-      name: Lab Switch1
+      name: Lab-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -334,13 +365,6 @@ diagram:
       name: Workstation1
       type: generic.os.Windows
       ip_addr: 192.168.110.101/24
-      relates:
-      - to: lab.lab-switch1
-        direction: undirected
-    - id: workstation2
-      name: Workstation2
-      type: generic.os.Windows
-      ip_addr: 192.168.110.102/24
       relates:
       - to: lab.lab-switch1
         direction: undirected
@@ -365,7 +389,7 @@ diagram:
     subnet: 192.168.120.0/24
     of:
     - id: pharmacy-switch1
-      name: Pharmacy Switch1
+      name: Pharmacy-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -395,7 +419,7 @@ diagram:
     subnet: 192.168.130.0/24
     of:
     - id: imaging-switch1
-      name: Imaging Switch1
+      name: Imaging-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -425,7 +449,7 @@ diagram:
     subnet: 192.168.140.0/24
     of:
     - id: accounts-switch1
-      name: Accounts Switch1
+      name: Accounts-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -455,7 +479,7 @@ diagram:
     subnet: 192.168.150.0/24
     of:
     - id: hr-switch1
-      name: HR Switch1
+      name: HR-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -485,7 +509,7 @@ diagram:
     subnet: 192.168.160.0/24
     of:
     - id: security-switch1
-      name: Security Switch1
+      name: Security-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
@@ -522,7 +546,7 @@ diagram:
     subnet: 192.168.170.0/24
     of:
     - id: wireless-switch1
-      name: Wireless Switch1
+      name: Wireless-Switch1
       type: generic.network.Switch
       relates:
       - to: core.core-switch1
